@@ -461,8 +461,10 @@ Class PK_BurnControl : PK_InventoryToken {
 
 		timer--;
 		if (timer % 35 == 0) {
-			int fl = (random[burn](1,3) == 1) ? 0 : DMG_NO_PAIN;
-			owner.DamageMobj(self,target,4,"Fire",flags:DMG_THRUSTLESS|fl);
+			if (owner && !owner.bDestroyed) {
+				int fl = (random[burn](1,3) == 1) ? 0 : DMG_NO_PAIN;
+				owner.DamageMobj(self,target,4,"Fire",flags:DMG_THRUSTLESS|fl);
+			}
 			//the owner might disappear after being damaged:
 			if (!owner || owner.bDestroyed) {
 				Destroy();
@@ -896,7 +898,7 @@ Class PK_FlamerTankModel : Actor {
 	}
 
 	override bool CanCollideWith(Actor other, bool passive) {
-		if (passive && other && other.bMissile && other != master) {
+		if (passive && self && !self.bDestroyed && other && other.bMissile && other != master) {
 			return true;
 		}
 		return false;
@@ -908,8 +910,7 @@ Class PK_FlamerTankModel : Actor {
 			destroy();
 			return;
 		}
-		double pz = straight ? 20 : 6;
-		SetOrigin(master.pos + (0,0,pz),true);
+		SetOrigin(master.pos.PlusZ(straight ? 20 : 6),true);
 	}
 
 	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath) {
